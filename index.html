@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración Complementarios</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        /* === ESTILOS GENERALES === */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f5f5f5; min-height: 100vh; display: flex; flex-direction: column; }
+        .header { background: linear-gradient(to right, #4CAF50, #8BC34A); color: white; padding: 15px 20px; display: flex; align-items: center; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); animation: fadeIn 1s ease-in-out; }
+        .header h1 { margin-left: 10px; font-weight: 500; }
+        .logo { font-size: 24px; margin-right: 10px; }
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; flex-grow: 1; transition: max-width 0.3s ease-in-out; }
+        .main-content { display: flex; flex-direction: column; align-items: center; gap: 30px; }
+        
+        /* === LAYOUT DE CONTENIDO === */
+        .content-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            width: 100%;
+        }
+        .image-div { width: 100%; background-color: white; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); transition: transform 0.3s ease, box-shadow 0.3s ease; animation: slideIn 1s ease-in-out; }
+        .image-div:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15); }
+        .image-container { 
+            position: relative; 
+            height: 280px; 
+            overflow: hidden; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            background-color: #f0f8ff;
+        }
+        .image-container img { width: 100%; height: 100%; object-fit: cover; }
+        .image-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); padding: 20px; color: white; }
+        .image-overlay h2 { font-size: 24px; margin-bottom: 8px; }
+        
+        /* === SECCIÓN DE INFORMACIÓN === */
+        .info-div { width: 100%; background-color: white; border-radius: 12px; padding: 30px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1); transition: transform 0.3s ease, box-shadow 0.3s ease; animation: slideIn 1.3s ease-in-out; border-top: 5px solid #4CAF50; }
+        .info-div:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15); }
+        .info-div h2 { color: #4CAF50; margin-bottom: 20px; font-size: 24px; font-weight: 500; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; }
+        .info-content { display: flex; flex-direction: column; gap: 20px; }
+        .info-item { display: flex; gap: 15px; align-items: flex-start; }
+        .info-icon { background-color: #e8f5e9; color: #4CAF50; border-radius: 50%; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .info-text h3 { color: #333; margin-bottom: 8px; font-size: 18px; font-weight: 500; }
+        .info-text p { color: #666; line-height: 1.6; }
+        
+        /* === BOTONES === */
+        .button-container { display: flex; justify-content: center; gap: 15px; margin-top: 30px; flex-wrap: wrap; }
+        .main-button { background-color: #4CAF50; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 16px; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+        .main-button:hover { background-color: #388E3C; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); }
+        .admin-button { background-color: #6c757d; }
+        .admin-button:hover { background-color: #5a6268; }
+        
+        /* === FOOTER === */
+        footer { background-color: #333; color: #999; padding: 15px 20px; font-size: 12px; margin-top: 40px; border-top: 1px solid #444; }
+        footer .footer-content { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; }
+        footer a { color: #ccc; text-decoration: none; }
+        footer a:hover { color: white; }
+        
+        /* === MODAL === */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.7); z-index: 1000; animation: fadeIn 0.3s ease-in-out; }
+        .modal { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 450px; background: linear-gradient(145deg, #ffffff, #f0f0f0); border-radius: 15px; overflow: hidden; box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2), 0 5px 15px rgba(0, 0, 0, 0.1), inset 0 -3px 0 rgba(0, 0, 0, 0.05); animation: scaleIn 0.4s ease-in-out; }
+        .modal-header { background: linear-gradient(to right, #4CAF50, #8BC34A); padding: 20px; color: white; position: relative; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+        .modal-header h2 { margin: 0; font-size: 22px; font-weight: 500; }
+        .close-button { position: absolute; top: 15px; right: 15px; background: rgba(255, 255, 255, 0.2); border: none; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: all 0.3s ease; }
+        .close-button:hover { background: rgba(255, 255, 255, 0.4); transform: rotate(90deg); }
+        .modal-body { padding: 30px; }
+        
+        /* === FORMULARIO === */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #555; font-weight: 500; }
+        .input-icon-wrapper { position: relative; }
+        .input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #aaa; }
+        .form-control { width: 100%; padding: 12px 12px 12px 40px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background-color: #f9f9f9; color: #333; }
+        .form-control:focus { border-color: #4CAF50; box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2); outline: none; background-color: #fff; }
+        select.form-control { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; padding-right: 40px; }
+        .modal-footer { padding: 20px 30px; background-color: #f9f9f9; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .login-button { background: linear-gradient(to right, #4CAF50, #8BC34A); color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 500; transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .login-button:hover { box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15); transform: translateY(-2px); }
+        .login-button:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; transform: none; }
+        .forgot-password { color: #777; text-decoration: none; font-size: 14px; transition: all 0.3s ease; }
+        .forgot-password:hover { color: #4CAF50; text-decoration: underline; }
+        #login-message { margin-top: 15px; padding: 10px; border-radius: 5px; font-size: 14px; text-align: center; display: none; }
+        #login-message.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; display: block; }
+        #login-message.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; display: block; }
+        
+        /* === ANIMACIONES === */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes scaleIn { from { transform: translate(-50%, -50%) scale(0.9); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .pulse-animation { animation: pulse 2s infinite; }
+        
+        /* === RESPONSIVE === */
+        @media (min-width: 992px) {
+            .container {
+                max-width: 1100px;
+            }
+            .content-wrapper {
+                flex-direction: row;
+                align-items: stretch;
+            }
+            .image-div, .info-div {
+                flex: 1;
+            }
+            .image-container {
+                height: 100%;
+            }
+            .info-div {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <i class="fas fa-leaf logo"></i>
+        <h1>Administración Complementarios</h1>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="content-wrapper">
+                <div class="image-div">
+                    <div class="image-container">
+                        <img src="logo2.jpg" alt="Sistema de Administración Complementarios">
+                        <div class="image-overlay">
+                            <h2>Sistema de Gestión Complementarios</h2>
+                            <p>Plataforma integral para la administración de cursos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-div">
+                    <h2>Información del Sistema</h2>
+                    <div class="info-content">
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fas fa-clipboard-list"></i></div>
+                            <div class="info-text">
+                                <h3>Gestión de Solicitudes</h3>
+                                <p>Administre todas las solicitudes complementarias en un solo lugar y realice seguimiento en tiempo real del estado de cada solicitud.</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fas fa-chart-line"></i></div>
+                            <div class="info-text">
+                                <h3>Reportes y Estadísticas</h3>
+                                <p>Acceda a informes detallados y estadísticas para tomar decisiones basadas en datos actualizados.</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon"><i class="fas fa-users"></i></div>
+                            <div class="info-text">
+                                <h3>Administración de Usuarios</h3>
+                                <p>Configure permisos y roles para garantizar que cada miembro tenga el acceso adecuado.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="button-container">
+                        <button id="login-btn" class="main-button pulse-animation">
+                            <i class="fas fa-sign-in-alt"></i> Acceder al Sistema
+                        </button>
+                        <a href="admin_login.php" class="main-button admin-button">
+                            <i class="fas fa-user-shield"></i> Acceso Administrador
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-lock"></i> Inicio de Sesión</h2>
+                <button class="close-button" id="close-modal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+               <form id="login-form" action="login_process.php" method="POST" novalidate>
+                    <div class="form-group">
+                        <label for="username">Usuario</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" id="username" name="username" class="form-control" placeholder="Ingrese su nombre de usuario" required autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-lock input-icon"></i>
+                            <input type="password" id="password" name="password" class="form-control" placeholder="Ingrese su contraseña" required autocomplete="current-password">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rol">Rol (Tipo de Usuario)</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fas fa-id-badge input-icon"></i>
+                            <select id="rol" name="rol" class="form-control" required>
+                                <option value="" disabled selected>Seleccione su rol...</option>
+                                <option value="solicitud">Solicitud</option>
+                                <option value="verificacion">Verificación</option>
+                                <option value="solicitud_empresa">Código Empresa</option>
+                                <option value="creacion_grupo">Creación Grupo</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="login-message"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <a href="#" class="forgot-password">¿Olvidó su contraseña?</a>
+                <button type="submit" form="login-form" class="login-button" id="submit-login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Ingresar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+       <div class="footer-content">
+            <span>© 2025 Sistema de Complementarios. Todos los derechos reservados.</span>
+            <span>© Jaime Fernando Estupiñan Bernal 3172657857</span>
+       </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginBtn = document.getElementById('login-btn');
+            const loginModal = document.getElementById('login-modal');
+            const closeModalBtn = document.getElementById('close-modal');
+            const loginForm = document.getElementById('login-form');
+            const loginMessageDiv = document.getElementById('login-message');
+            const submitLoginBtn = document.getElementById('submit-login-btn');
+
+            loginBtn.addEventListener('click', function() {
+                loginModal.style.display = 'block';
+                loginMessageDiv.style.display = 'none';
+                loginMessageDiv.textContent = '';
+                loginForm.reset();
+                document.body.style.overflow = 'hidden';
+            });
+
+            const closeTheModal = () => {
+                 loginModal.style.display = 'none';
+                 document.body.style.overflow = 'auto';
+            }
+
+            closeModalBtn.addEventListener('click', closeTheModal);
+
+            loginModal.addEventListener('click', function(e) {
+                if (e.target === loginModal) {
+                    closeTheModal();
+                }
+            });
+
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                submitLoginBtn.disabled = true;
+                submitLoginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ingresando...';
+                loginMessageDiv.style.display = 'none';
+                loginMessageDiv.className = '';
+                loginMessageDiv.textContent = '';
+
+                const formData = new FormData(loginForm);
+                const username = formData.get('username');
+                const password = formData.get('password');
+                const rol = formData.get('rol');
+
+                if (!username || !password || !rol) {
+                    showLoginMessage('Todos los campos son obligatorios.', 'error');
+                    submitLoginBtn.disabled = false;
+                    submitLoginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Ingresar';
+                    return;
+                 }
+
+                try {
+                    const response = await fetch('login_process.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        showLoginMessage(data.message || 'Login exitoso. Redirigiendo...', 'success');
+                        window.location.href = data.redirect_url || 'complementarios.php';
+                    } else {
+                        showLoginMessage(data.message || 'Error desconocido en el servidor.', 'error');
+                        submitLoginBtn.disabled = false;
+                        submitLoginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Ingresar';
+                    }
+
+                } catch (error) {
+                    console.error('Error en fetch:', error);
+                    showLoginMessage('Error de red o al procesar la respuesta. Verifique la consola.', 'error');
+                    submitLoginBtn.disabled = false;
+                    submitLoginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Ingresar';
+                }
+            });
+
+            function showLoginMessage(message, type) {
+                loginMessageDiv.textContent = message;
+                loginMessageDiv.className = type;
+                loginMessageDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
